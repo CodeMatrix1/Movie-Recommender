@@ -1,50 +1,56 @@
 # Movie Recommender
 
-Movie recommender with a Next.js frontend and FastAPI backend.
+A movie search and recommendation app built with Next.js and FastAPI. Users can browse popular movies, search by title, get hybrid recommendations, and save favorites.
 
-## Setup
+## How It Works
 
-1. Install frontend dependencies:
+The recommendation engine combines two approaches:
 
-   ```bash
-   npm install
-   ```
+- **Content-based filtering** — each movie is embedded into a 384-dimensional vector using a Sentence Transformer model (`all-MiniLM-L6-v2`). Cosine similarity between these vectors finds movies with similar plots, genres, and keywords.
+- **Collaborative filtering** — an SVD matrix factorization model (trained on the MovieLens 100K ratings dataset) predicts how a user would rate each candidate movie.
 
-2. Install Python backend dependencies:
+A search for a movie title retrieves its similar movies via cosine similarity, filters by popularity (vote count above the 90th percentile), then ranks by predicted user rating, similarity score, and weighted rating.
 
-   ```bash
-   python -m pip install -r backend/requirements.txt
-   ```
+## Tech Stack
 
-3. Start MongoDB locally or provide a MongoDB Atlas URI.
+| Layer | |
+|---|---|
+| Frontend | Next.js 14 (App Router), React 18, vanilla CSS |
+| Backend | Python FastAPI, Uvicorn |
+| Database | MongoDB Atlas (collections: `users`, `movies`, `favorites`, `top_movies`) |
+| ML | sentence-transformers, scikit-surprise (SVD), scikit-learn |
+| External | TMDB API (poster images) |
+| Auth | Custom JWT via HTTP-only cookies (PBKDF2 password hashing) |
 
-4. Create `.env.local` for the Next.js frontend:
+## Features
 
-   ```env
-   NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8000
-   ```
+- **Movie search** — type-ahead autocomplete with a datalist dropdown
+- **Popular movies** — browse a curated feed of top-rated movies
+- **Hybrid recommendations** — search any movie title to get 5 personalized recommendations with scores (predicted rating, similarity, weighted rating)
+- **Favorites** — registered users can save and manage a list of favorite movies
+- **Authentication** — register, login, and persistent sessions
 
-5. Set backend environment variables in your shell:
+## Project Structure
 
-   ```env
-   MONGODB_URI=mongodb://127.0.0.1:27017
-   MONGODB_DB=movie_recommender
-   AUTH_SECRET=replace-with-a-long-random-secret
-   FRONTEND_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
-   ```
+```
+backend/              # FastAPI API (main.py) + pre-trained ML models
+Notebooks/            # Jupyter notebooks for data preprocessing and model training
+src/
+├── app/              # Next.js App Router pages (/, /login, /register, /favorites)
+├── components/       # NavBar, MovieCard, LogoutButton
+├── views/            # Home and Favorites page components
+├── services/         # API client layer (backend.js, api.js)
+└── css/              # Modular CSS files
+```
 
-6. Run both apps in separate terminals:
+## Running Locally
 
-   ```bash
-   npm run dev:backend
-   npm run dev:frontend
-   ```
+```bash
+# Install dependencies
+npm install
+python -m pip install -r backend/requirements.txt
 
-## Routes
-
-- `/` - movie search and popular movies
-- `/favorites` - MongoDB-backed user favorites
-- FastAPI `/api/movies/popular` - popular movies from MongoDB `top_movies`
-- FastAPI `/api/movies/search?query=avatar` - movie search from MongoDB `top_movies`
-- FastAPI `/api/favorites` - user favorites
-- FastAPI `/api/auth/register`, `/api/auth/login`, `/api/auth/me`, `/api/auth/logout` - auth routes
+# Copy .env.example to .env and fill in values, then run both:
+npm run dev:backend   # FastAPI on :8000
+npm run dev:frontend  # Next.js on :3000
+```

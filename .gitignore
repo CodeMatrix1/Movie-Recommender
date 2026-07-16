@@ -29,6 +29,7 @@ data/users.json
 backend/.venv
 backend/venv
 backend/models/
+backend/__pycache__/
 
 Notebooks/embedding_data_hrs
 Notebooks/data

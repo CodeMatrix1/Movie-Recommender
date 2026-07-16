@@ -323,7 +323,7 @@ def load_recommendation_state():
         return _recommendation_state
 
     df_merged = pd.DataFrame(list(
-        db.movies.find({}, {"_id": 0})
+        db.movies.find({}, {"_id": 0}).sort("_id", 1)
     ))
 
     cos_sim = load_pickle("cos_sim.pkl")
@@ -400,7 +400,7 @@ def predict_user_rating(
         lambda movie_id: round(svd.predict(user_id, indices_map.loc[movie_id]["movieId"]).est, 1)
     )
     return qualified_movies.sort_values(
-        by=["predicted_user_rating", "similarity_scores", "weighted_rating"],
+        by=["similarity_scores", "predicted_user_rating", "weighted_rating"],
         ascending=False,
     )
 

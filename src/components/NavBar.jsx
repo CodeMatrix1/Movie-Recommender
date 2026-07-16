@@ -1,15 +1,18 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import LogoutButton from "./LogoutButton";
 import { apiFetch } from "@/services/backend";
 
 function NavBar() {
+    const pathname = usePathname();
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
+        setLoading(true);
         let active = true;
 
         async function loadUser() {
@@ -33,7 +36,7 @@ function NavBar() {
         return () => {
             active = false;
         };
-    }, []);
+    }, [pathname]);
 
     return <nav className="navbar">
         <div className="navbar-brand">
