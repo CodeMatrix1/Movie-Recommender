@@ -4,6 +4,11 @@ A movie search and recommendation app built with Next.js and FastAPI. Users can 
 
 ## How It Works
 
+
+
+https://github.com/user-attachments/assets/09ec2aaf-8221-4ab5-b291-e8ae13c55a7d
+
+
 The recommendation engine combines two approaches:
 
 - **Content-based filtering** — each movie is embedded into a 384-dimensional vector using a Sentence Transformer model (`all-MiniLM-L6-v2`). Cosine similarity between these vectors finds movies with similar plots, genres, and keywords.
